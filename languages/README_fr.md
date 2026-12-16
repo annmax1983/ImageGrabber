@@ -17,10 +17,9 @@
 | 🔍 **Détection intelligente** | Analyse `<img>` (dont `data-src` / chargement différé), `srcset` (le plus grand candidat), CSS `background-image` (en ligne, `::before` et `::after`), `<video poster>`, `<source srcset>`, SVG `<image>`, ainsi que les images dans les **iframes** et les **shadow roots ouverts** |
 | 💎 **Détection des originaux** | Repère les originaux haute résolution exposés dans la page (attributs `data-*` de chargement différé, liens d'image parents, candidats `<picture>` / `srcset`) et vérifie leurs dimensions réelles avant utilisation ; à défaut d'original plus grand confirmé, l'image affichée est utilisée. Désactivable via l'interrupteur **Original** |
 | 🤖 **Collecte automatique** | Collecte en continu les images pendant le chargement de la page (MutationObserver + idle callback) |
-| 🔃 **Défilement automatique** | Interrupteur **Défiler** facultatif : avant l'analyse, fait défiler la page (et chaque iframe) vers le bas pour charger les images en chargement différé, puis analyse. S'arrête quand la page cesse de grandir, après 40 étapes ou 60 secondes, ou dès que vous faites défiler, balayez ou appuyez sur une touche de pagination. Désactivé par défaut |
+| 🔃 **Défilement automatique** | Interrupteur **Défiler** facultatif (dans les réglages) : avant l'analyse, fait défiler la page (et chaque iframe) vers le bas pour charger les images en chargement différé, puis analyse. S'arrête quand la page cesse de grandir, après 40 étapes ou 60 secondes, ou dès que vous faites défiler, balayez ou appuyez sur une touche de pagination. Désactivé par défaut |
 | 📋 **Vue grille et liste** | Basculez entre la grille de miniatures et la vue tableau compacte |
 | 🔎 **Filtrage et tri** | Filtrez par dimensions minimales et type d'image ; triez par largeur, hauteur ou nom de fichier |
-| 🎯 **Sélection manuelle** | Cliquez directement sur un élément de la page pour capturer son image |
 | 🖱️ **Entrée par clic droit** | Clic droit sur la page → **Récupérer les images de cette page** pour ouvrir le panneau et analyser immédiatement l'onglet courant, sans chercher d'abord l'icône de la barre d'outils |
 | 🖼️ **Prévisualisation plein écran** | Aperçu en taille réelle avec navigation clavier (← → Esc), téléchargement et copie d'URL |
 | 🔗 **Copier les URLs** | Copie dans le presse-papiers les URLs des images sélectionnées (ou de toutes celles filtrées) |
@@ -35,10 +34,13 @@
 | Fonctionnalité | Description |
 |---------|-------------|
 | ⭐ **Sélection illimitée** | Pas de limite de 10 images — sélectionnez et téléchargez autant que vous voulez |
-| 🔬 **Dédoublonnage pHash** | Le hash perceptuel détecte les images en double/similaires même à partir d'URLs différentes |
+| 🎯 **Sélection manuelle** | Cliquez directement sur un élément de la page pour capturer son image (panneau latéral / onglet détaché) |
+| 🔬 **Dédoublonnage pHash** | Le hash perceptuel détecte les images en double/similaires même à partir d'URLs différentes et conserve celle de plus haute résolution de chaque groupe |
+| 🏷️ **Modèles de nom de fichier** | Nommez les téléchargements avec des variables comme `{name}`, `{index}`, `{date}`, `{domain}`, `{width}`, `{height}` et `{ext}` |
+| 📄 **Export des métadonnées** | Exportez les images sélectionnées/filtrées en CSV ou JSON, avec nom de fichier, URL, domaine, dimensions et format |
 | 🔄 **Conversion de format** | Convertissez au téléchargement en JPG, PNG ou WebP. Les formats sources GIF, SVG, AVIF et autres sont conservés tels quels au lieu d'être réencodés avec perte |
 | 🗜️ **Compression d'images** | Ajustez la qualité et la largeur maximale pour réduire la taille des fichiers. Avec le format **Original** et sans redimensionnement, les octets d'origine sont téléchargés sans modification |
-| 🚀 **Pipeline de téléchargement avancé** | Pipeline en un clic : dédoublonnage → conversion/redimensionnement (uniquement sur demande) → téléchargement |
+| 🚀 **Pipeline de téléchargement avancé** | Pipeline en un clic : déduplication pHash (si activée) → conversion/redimensionnement (uniquement si un format ou une largeur maximale est défini) → téléchargement |
 
 ---
 
@@ -48,12 +50,15 @@
 |---|:---:|:---:|
 | Analyse et parcours des images | ✅ Illimité | ✅ Illimité |
 | Copie des URLs d'images | ✅ | ✅ |
+| Sélection manuelle | — | ✅ |
+| Modèles de nom de fichier | — | ✅ |
+| Export des métadonnées CSV / JSON | — | ✅ |
 | Limite de téléchargement par lot | 10 images par lot | Illimité |
 | Téléchargement de base (format original) | ✅ | ✅ |
 | ZIP du lot en cours | ✅ | ✅ |
 | Téléchargements hotlink / session connectée | ✅ | ✅ |
 | Dédoublonnage pHash | — | ✅ |
-| Conversion de format (WebP→JPG/PNG) | — | ✅ |
+| Conversion de format (vers JPG / PNG / WebP) | — | ✅ |
 | Compression d'images | — | ✅ |
 | Pipeline de téléchargement avancé | — | ✅ |
 
@@ -62,7 +67,7 @@
 ## Aperçu
 
 <p align="center">
-  <img src="../screenshots/01-scan-and-select.png" alt="Interface d'Image Grabber" >
+  <img src="../screenshots/01-sidepanel.png" alt="Interface d'Image Grabber" >
 </p>
 
 ---
@@ -76,7 +81,7 @@
 | Mozilla Firefox | ✅ Entièrement pris en charge |
 | Autres navigateurs basés sur Chromium | ✅ Pris en charge (repli sur popup) |
 
-> **Note Firefox :** Firefox n’a pas d’API de panneau latéral, l’extension s’ouvre donc en **popup de la barre d’outils**. Ce popup contient toute l’interface de travail (vue grille/liste, filtres, sélection, téléchargements et saisie de la clé de licence) et peut aussi s’ouvrir dans un onglet détaché pour les lots plus importants. Seule exception : **🎯 Manual Pick**, disponible dans le panneau latéral et l’onglet détaché (pas dans le popup), qui n’est pas proposé dans la version Firefox. La version Firefox ne demande pas la permission `sidePanel`. Laissez le popup ou l’onglet ouvert pendant un téléchargement par lot, car les téléchargements sont lancés depuis cette page.
+> **Note Firefox :** Firefox n’a pas d’API de panneau latéral, l’extension s’ouvre donc en **popup de la barre d’outils**. Ce popup contient toute l’interface de travail (vue grille/liste, filtres, sélection, téléchargements et réglages) et peut aussi s’ouvrir dans un onglet détaché pour les lots plus importants ; l’onglet détaché propose **🎯 Manual Pick** (le popup lui-même non). La version Firefox ne demande pas la permission `sidePanel`. Laissez le popup ou l’onglet ouvert pendant un téléchargement par lot, car les téléchargements sont lancés depuis cette page.
 
 ---
 
@@ -84,9 +89,9 @@
 
 | Interface | Ouverture | Ce qu'elle offre |
 |---------|--------------|----------------|
-| **Panneau latéral** | Clic sur l'icône de la barre d'outils (Chrome / Edge) | Interface complète, y compris le panneau ⚙️ Paramètres où saisir la clé de licence, plus la 🎯 **Sélection manuelle** |
-| **Popup** | S'ouvre automatiquement sur les navigateurs sans API de panneau latéral, ou si le panneau latéral ne peut pas s'ouvrir | Navigation en grille/liste, filtres, sélection et téléchargements (sans 🎯 Sélection manuelle) |
-| **Onglet détaché** | S'ouvre automatiquement en repli lorsque le panneau latéral est indisponible | Navigation en grille, filtres, sélection, téléchargements et 🎯 Sélection manuelle |
+| **Panneau latéral** | Clic sur l'icône de la barre d'outils (Chrome / Edge) | Interface complète, y compris le panneau ⚙️ Paramètres où saisir la clé de licence, plus la 🎯 **Sélection manuelle** (Pro) |
+| **Popup** | S'ouvre automatiquement sur les navigateurs sans API de panneau latéral, ou si le panneau latéral ne peut pas s'ouvrir | Navigation en grille/liste, filtres, sélection et téléchargements (réglages Pro inclus ; sans sélection manuelle) |
+| **Onglet détaché** | S'ouvre automatiquement en repli lorsque le panneau latéral est indisponible | Navigation en grille, filtres, sélection, téléchargements et 🎯 Sélection manuelle (Pro) |
 
 ---
 
@@ -113,7 +118,7 @@
 7. **Sélectionnez** — Cliquez sur les images pour les sélectionner (10 max pour les utilisateurs gratuits)
 8. **Prévisualisez** — Cliquez sur une image pour ouvrir l'aperçu plein écran
 9. **Copiez** — Utilisez le bouton copier pour placer les URLs des images sélectionnées dans le presse-papiers
-10. **Téléchargez** — Cliquez sur ⬇️ pour le téléchargement de base, sur 📦 pour enregistrer le lot en ZIP, ou sur ⭐ pour le téléchargement avancé (Pro). Une notification indique combien de fichiers ont été téléchargés et combien ont échoué. Les téléchargements sont effectués par la page du panneau ; gardez-la ouverte jusqu'à la fin du lot. Les gros lots du téléchargement avancé sont automatiquement découpés en parties ZIP numérotées
+10. **Téléchargez** — Cliquez sur ⬇️ pour le téléchargement de base, sur 📦 pour enregistrer le lot en ZIP, ou sur ⭐ pour le téléchargement avancé (Pro). Une notification indique combien de fichiers ont été téléchargés et combien ont échoué. Les téléchargements sont effectués par la page du panneau ; gardez-la ouverte jusqu'à la fin du lot. Les gros lots ZIP sont automatiquement découpés en parties numérotées
 
 ### Téléchargement avancé (Pro)
 

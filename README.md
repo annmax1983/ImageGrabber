@@ -17,10 +17,9 @@
 | 🔍 **Smart Image Detection** | Scans `<img>` (including `data-src` / lazy-load attributes), `srcset` (picks the largest candidate), CSS `background-image` (inline, `::before` and `::after`), `<video poster>`, `<source srcset>`, SVG `<image>`, and images inside **iframes** and **open shadow roots** |
 | 💎 **Original-Image Detection** | Finds higher-resolution originals exposed in the page (lazy-load `data-*` attributes, parent image links, `<picture>` / `srcset` candidates) and probes their real dimensions before use; falls back to the displayed image when no larger original is verified. Can be disabled with the **Original** toggle |
 | 🤖 **Auto Collect** | Continuously collects images as the page loads (MutationObserver + idle callback) |
-| 🔃 **Auto Scroll** | Optional **Scroll** toggle: before scanning, steps down the page (and each iframe) so lazy-loaded images load, then scans. Stops when the page stops growing, after 40 steps or 60 seconds, or as soon as you scroll, swipe or press a paging key. Off by default |
+| 🔃 **Auto Scroll** | Optional **Scroll** toggle (in Settings): before scanning, steps down the page (and each iframe) so lazy-loaded images load, then scans. Stops when the page stops growing, after 40 steps or 60 seconds, or as soon as you scroll, swipe or press a paging key. Off by default |
 | 📋 **Grid & List View** | Switch between thumbnail grid and compact table view |
 | 🔎 **Filter & Sort** | Filter by minimum width/height and image type; sort by width, height or file name |
-| 🎯 **Manual Pick** | Click exact elements on a page to grab their image |
 | 🖱️ **Right-Click Entry** | Right-click the page → **Grab images on this page** to open the panel and scan the current tab right away — no need to find the toolbar icon first |
 | 🖼️ **Lightbox Preview** | Full-size preview with keyboard navigation (← → Esc), download and copy-URL actions |
 | 🔗 **Copy URLs** | Copy the selected image URLs (or all filtered ones) to the clipboard |
@@ -35,10 +34,13 @@
 | Feature | Description |
 |---------|-------------|
 | ⭐ **Unlimited Selection** | No 10-image limit — select and download as many as you want |
-| 🔬 **pHash Deduplication** | Perceptual hash detects duplicate/similar images even when their URLs differ |
+| 🎯 **Manual Pick** | Click exact elements on a page to grab their image (in the side panel / detached tab) |
+| 🔬 **pHash Deduplication** | Perceptual hash detects duplicate/similar images even when their URLs differ, and keeps the highest-resolution image in each group |
 | 🔄 **Format Conversion** | Convert on download to JPG, PNG or WebP. GIF, SVG, AVIF and other source formats are kept as-is instead of being lossy re-encoded |
 | 🗜️ **Image Compression** | Adjust quality and max width to reduce file size. With **Original** format and no resizing, the original bytes are downloaded untouched |
-| 🚀 **Advanced Download Pipeline** | One-click pipeline: dedup → convert/resize (only when requested) → download |
+| 🏷️ **Filename Templates** | Name downloads from tokens such as `{name}`, `{index}`, `{date}`, `{domain}`, `{width}`, `{height}` and `{ext}` |
+| 📄 **Metadata Export** | Export selected/filtered images as CSV or JSON, including file name, URL, source domain, dimensions and format |
+| 🚀 **Advanced Download Pipeline** | One-click pipeline: pHash dedup (when enabled) → convert/resize (only when a format or max width is set) → download |
 
 ---
 
@@ -48,12 +50,15 @@
 |---|:---:|:---:|
 | Image scanning & browsing | ✅ Unlimited | ✅ Unlimited |
 | Copy image URLs | ✅ | ✅ |
+| Manual Pick | — | ✅ |
+| Filename templates | — | ✅ |
+| CSV / JSON metadata export | — | ✅ |
 | Batch download limit | 10 images per batch | Unlimited |
 | Basic download (original format) | ✅ | ✅ |
 | ZIP of the current batch | ✅ | ✅ |
 | Hotlink / login-protected downloads | ✅ | ✅ |
 | pHash deduplication | — | ✅ |
-| Format conversion (WebP→JPG/PNG) | — | ✅ |
+| Format conversion (to JPG / PNG / WebP) | — | ✅ |
 | Image compression | — | ✅ |
 | Advanced Download pipeline | — | ✅ |
 
@@ -62,7 +67,7 @@
 ## Preview
 
 <p align="center">
-  <img src="screenshots/01-scan-and-select.png" alt="Image Grabber Icon" >
+  <img src="screenshots/01-sidepanel.png" alt="Image Grabber Icon" >
 </p>
 
 ---
@@ -76,7 +81,7 @@
 | Mozilla Firefox | ✅ Fully supported — Manifest V3, Firefox 140+ (desktop) | Popup |
 | Other Chromium-based browsers | ✅ Supported | Popup fallback |
 
-> **Firefox note:** Firefox has no `sidePanel` API, so the extension opens as a **toolbar popup** instead of a side panel — that popup carries the whole working UI (grid/list browsing, filters, selection, downloads and the licence key entry) and it can also open as a detached tab for larger batches. The one exception is **🎯 Manual Pick**, which lives in the side panel and the detached tab (not the popup) and is not offered in the Firefox build. The `sidePanel` permission is not declared in the Firefox build. Keep the popup or tab open while a batch downloads, because downloads are fetched from that page.
+> **Firefox note:** Firefox has no `sidePanel` API, so the extension opens as a **toolbar popup** instead of a side panel — that popup carries the whole working UI (grid/list browsing, filters, selection, downloads and settings) and can also open as a detached tab for larger batches. **🎯 Manual Pick** is available in the detached tab (not in the popup itself). The `sidePanel` permission is not declared in the Firefox build. Keep the popup or tab open while a batch downloads, because downloads are fetched from that page.
 
 ---
 
@@ -84,9 +89,9 @@
 
 | Surface | How it opens | What it offers |
 |---------|--------------|----------------|
-| **Side Panel** | Click the toolbar icon (Chrome / Edge only) | Full UI, including the ⚙️ Settings panel where the license key is entered, plus 🎯 **Manual Pick** |
+| **Side Panel** | Click the toolbar icon (Chrome / Edge only) | Full UI, including the ⚙️ Settings panel where the license key is entered, plus 🎯 **Manual Pick** (Pro) |
 | **Popup** | Click the toolbar icon on Firefox (no side-panel API), or on Chromium browsers without side-panel support | Grid/list browsing, filters, selection, downloads and the licence key entry (🎯 Manual Pick is not in the popup) |
-| **Detached tab** | Opens automatically as a fallback when neither the side panel nor the popup can be used | Grid browsing, filters, selection, downloads and 🎯 Manual Pick |
+| **Detached tab** | Opens automatically as a fallback when neither the side panel nor the popup can be used | Grid browsing, filters, selection, downloads and 🎯 Manual Pick (Pro) |
 
 ---
 
@@ -113,7 +118,7 @@
 7. **Select** — Click images to select (up to 10 for free users)
 8. **Preview** — Click any image to open the lightbox
 9. **Copy** — Use the copy button to put selected image URLs on the clipboard
-10. **Download** — Click ⬇️ for a basic download, the ZIP button to save the batch as an archive, or ⭐ for Advanced Download (premium). Large premium batches are split into numbered ZIP parts automatically. A toast reports how many files were downloaded and how many failed. Downloads are fetched by the panel page, so keep the panel, popup or tab open until the batch finishes
+10. **Download** — Click ⬇️ for a basic download, the ZIP button to save the batch as an archive, or ⭐ for Advanced Download (premium). Large ZIP batches are split into numbered parts automatically. A toast reports how many files were downloaded and how many failed. Downloads are fetched by the panel page, so keep the panel, popup or tab open until the batch finishes
 
 ### Advanced Download (Pro)
 

@@ -17,10 +17,9 @@
 | 🔍 **Intelligente Bilderkennung** | Scannt `<img>` (inkl. `data-src` / Lazy-Load-Attributen), `srcset` (größte Variante), CSS `background-image` (inline, `::before` und `::after`), `<video poster>`, `<source srcset>`, SVG `<image>` sowie Bilder in **iframes** und **offenen Shadow Roots** |
 | 💎 **Originalbild-Erkennung** | Findet in der Seite offengelegte hochauflösende Originale (Lazy-Load-`data-*`-Attribute, übergeordnete Bildlinks, `<picture>`- / `srcset`-Kandidaten) und prüft deren tatsächliche Abmessungen, bevor sie verwendet werden; ohne bestätigt größeres Original wird das angezeigte Bild verwendet. Über den **Original**-Schalter deaktivierbar |
 | 🤖 **Auto-Sammlung** | Sammelt Bilder kontinuierlich während die Seite lädt (MutationObserver + Idle Callback) |
-| 🔃 **Auto-Scrollen** | Optionaler **Scrollen**-Schalter: Vor dem Scan wird die Seite (und jeder iframe) nach unten gescrollt, damit Lazy-Load-Bilder laden, dann wird gescannt. Stoppt, wenn die Seite nicht mehr wächst, nach 40 Schritten oder 60 Sekunden, oder sobald du scrollst, wischst oder eine Blättertaste drückst. Standardmäßig aus |
+| 🔃 **Auto-Scrollen** | Optionaler **Scrollen**-Schalter (in den Einstellungen): Vor dem Scan wird die Seite (und jeder iframe) nach unten gescrollt, damit Lazy-Load-Bilder laden, dann wird gescannt. Stoppt, wenn die Seite nicht mehr wächst, nach 40 Schritten oder 60 Sekunden, oder sobald du scrollst, wischst oder eine Blättertaste drückst. Standardmäßig aus |
 | 📋 **Raster- & Listenansicht** | Zwischen Miniaturansicht-Raster und kompakter Tabellenansicht wechseln |
 | 🔎 **Filtern & Sortieren** | Nach Mindestabmessungen und Bildtyp filtern; nach Breite, Höhe oder Dateiname sortieren |
-| 🎯 **Manuelle Auswahl** | Klicke direkt auf ein Element der Seite, um dessen Bild zu erfassen |
 | 🖱️ **Rechtsklick-Einstieg** | Rechtsklick auf die Seite → **Bilder auf dieser Seite sammeln**, um das Panel zu öffnen und den aktuellen Tab sofort zu scannen – ohne erst das Symbolleisten-Symbol zu suchen |
 | 🖼️ **Lightbox-Vorschau** | Vollbild-Vorschau mit Tastaturnavigation (← → Esc), Download und URL-Kopieren |
 | 🔗 **URLs kopieren** | Kopiert die URLs der ausgewählten (oder aller gefilterten) Bilder in die Zwischenablage |
@@ -35,10 +34,13 @@
 | Funktion | Beschreibung |
 |----------|--------------|
 | ⭐ **Unbegrenzte Auswahl** | Kein 10-Bilder-Limit — so viele auswählen und herunterladen wie gewünscht |
-| 🔬 **pHash-Deduplizierung** | Perceptual Hash erkennt doppelte/ähnliche Bilder selbst von verschiedenen URLs |
+| 🎯 **Manuelle Auswahl** | Klicke direkt auf ein Element der Seite, um dessen Bild zu erfassen (Side Panel / abgetrennter Tab) |
+| 🔬 **pHash-Deduplizierung** | Perceptual Hash erkennt doppelte/ähnliche Bilder selbst von verschiedenen URLs und behält pro Gruppe das Bild mit der höchsten Auflösung |
+| 🏷️ **Dateinamen-Vorlagen** | Dateinamen mit Variablen wie `{name}`, `{index}`, `{date}`, `{domain}`, `{width}`, `{height}` und `{ext}` benennen |
+| 📄 **Metadatenexport** | Ausgewählte/gefilterte Bilder als CSV oder JSON exportieren — mit Dateiname, URL, Domain, Abmessungen und Format |
 | 🔄 **Formatkonvertierung** | Beim Download nach JPG, PNG oder WebP konvertieren. GIF, SVG, AVIF und andere Ausgangsformate bleiben unverändert, statt verlustbehaftet neu codiert zu werden |
 | 🗜️ **Bildkompression** | Qualität und maximale Breite anpassen, um Dateigröße zu reduzieren. Bei **Original** ohne Größenänderung werden die Originalbytes unverändert heruntergeladen |
-| 🚀 **Erweiterte Download-Pipeline** | Ein-Klick-Pipeline: Deduplizieren → Konvertieren/Skalieren (nur auf Wunsch) → Download |
+| 🚀 **Erweiterte Download-Pipeline** | Ein-Klick-Pipeline: pHash-Deduplizierung (wenn aktiviert) → Konvertieren/Skalieren (nur wenn Format oder maximale Breite gesetzt) → Download |
 
 ---
 
@@ -48,12 +50,15 @@
 |---|:---:|:---:|
 | Bilderscannen & Browsen | ✅ Unbegrenzt | ✅ Unbegrenzt |
 | Bild-URLs kopieren | ✅ | ✅ |
+| Manuelle Auswahl | — | ✅ |
+| Dateinamen-Vorlagen | — | ✅ |
+| CSV-/JSON-Metadatenexport | — | ✅ |
 | Batch-Download-Limit | 10 Bilder pro Batch | Unbegrenzt |
 | Standard-Download (Originalformat) | ✅ | ✅ |
 | ZIP des aktuellen Stapels | ✅ | ✅ |
 | Hotlink-/Login-geschützte Downloads | ✅ | ✅ |
 | pHash-Deduplizierung | — | ✅ |
-| Formatkonvertierung (WebP→JPG/PNG) | — | ✅ |
+| Formatkonvertierung (nach JPG / PNG / WebP) | — | ✅ |
 | Bildkompression | — | ✅ |
 | Erweiterte Download-Pipeline | — | ✅ |
 
@@ -62,7 +67,7 @@
 ## Vorschau
 
 <p align="center">
-  <img src="../screenshots/01-scan-and-select.png" alt="Image Grabber Oberfläche" >
+  <img src="../screenshots/01-sidepanel.png" alt="Image Grabber Oberfläche" >
 </p>
 
 ---
@@ -76,7 +81,7 @@
 | Mozilla Firefox | ✅ Vollständig unterstützt |
 | Andere Chromium-basierte Browser | ✅ Unterstützt (Popup-Fallback) |
 
-> **Firefox-Hinweis:** Firefox kennt keine `sidePanel`-API, deshalb öffnet sich die Erweiterung als **Symbolleisten-Popup**. Das Popup enthält die komplette Arbeitsoberfläche (Raster-/Listenansicht, Filter, Auswahl, Downloads und Lizenzschlüssel-Eingabe) und kann für größere Stapel auch als eigener Tab geöffnet werden. Die einzige Ausnahme ist **🎯 Manual Pick**: es steht in der Seitenleiste und im abgetrennten Tab zur Verfügung (nicht im Popup); die Firefox-Version bietet es nicht an. Die Berechtigung `sidePanel` wird in der Firefox-Version nicht angefordert. Während eines Stapel-Downloads das Popup oder den Tab geöffnet lassen, da die Downloads von dieser Seite ausgeführt werden.
+> **Firefox-Hinweis:** Firefox kennt keine `sidePanel`-API, deshalb öffnet sich die Erweiterung als **Symbolleisten-Popup**. Das Popup enthält die komplette Arbeitsoberfläche (Raster-/Listenansicht, Filter, Auswahl, Downloads und Einstellungen) und kann für größere Stapel auch als eigener Tab geöffnet werden; **🎯 Manual Pick** steht im abgetrennten Tab zur Verfügung (nicht im Popup selbst). Die Berechtigung `sidePanel` wird in der Firefox-Version nicht angefordert. Während eines Stapel-Downloads das Popup oder den Tab geöffnet lassen, da die Downloads von dieser Seite ausgeführt werden.
 
 ---
 
@@ -84,9 +89,9 @@
 
 | Oberfläche | Öffnen | Funktionsumfang |
 |---------|--------------|----------------|
-| **Side Panel** | Klick auf das Toolbar-Symbol (Chrome / Edge) | Vollständige UI, inklusive ⚙️ Einstellungs-Panel zur Eingabe des Lizenzschlüssels, plus 🎯 **Manuelle Auswahl** |
-| **Popup** | Öffnet sich automatisch in Browsern ohne Side-Panel-API oder wenn das Side Panel nicht geöffnet werden kann | Raster-/Listenansicht, Filter, Auswahl und Downloads (ohne 🎯 Manuelle Auswahl) |
-| **Abgetrennter Tab** | Öffnet sich automatisch als Fallback, wenn das Side Panel nicht genutzt werden kann | Rasteransicht, Filter, Auswahl, Downloads und 🎯 Manuelle Auswahl |
+| **Side Panel** | Klick auf das Toolbar-Symbol (Chrome / Edge) | Vollständige UI, inklusive ⚙️ Einstellungs-Panel zur Eingabe des Lizenzschlüssels, plus 🎯 **Manuelle Auswahl** (Pro) |
+| **Popup** | Öffnet sich automatisch in Browsern ohne Side-Panel-API oder wenn das Side Panel nicht geöffnet werden kann | Raster-/Listenansicht, Filter, Auswahl und Downloads (inkl. Pro-Einstellungen; ohne manuelle Auswahl) |
+| **Abgetrennter Tab** | Öffnet sich automatisch als Fallback, wenn das Side Panel nicht genutzt werden kann | Rasteransicht, Filter, Auswahl, Downloads und 🎯 Manuelle Auswahl (Pro) |
 
 ---
 
@@ -113,7 +118,7 @@
 7. **Auswählen** — Bilder anklicken zum Auswählen (bis zu 10 für kostenlose Nutzer)
 8. **Vorschau** — Auf ein beliebiges Bild klicken, um die Lightbox zu öffnen
 9. **Kopieren** — Mit dem Kopier-Button die URLs der ausgewählten Bilder in die Zwischenablage legen
-10. **Download** — ⬇️ für Standard-Download, 📦 um den Stapel als ZIP zu speichern, oder ⭐ für erweiterten Download (Pro). Ein Hinweis meldet, wie viele Dateien heruntergeladen wurden und wie viele fehlgeschlagen sind. Die Downloads werden von der Panel-Seite ausgeführt; halte sie bis zum Ende des Batches geöffnet. Große Pro-Stapel werden automatisch in nummerierte ZIP-Teile aufgeteilt
+10. **Download** — ⬇️ für Standard-Download, 📦 um den Stapel als ZIP zu speichern, oder ⭐ für erweiterten Download (Pro). Ein Hinweis meldet, wie viele Dateien heruntergeladen wurden und wie viele fehlgeschlagen sind. Die Downloads werden von der Panel-Seite ausgeführt; halte sie bis zum Ende des Batches geöffnet. Große ZIP-Stapel werden automatisch in nummerierte Teile aufgeteilt
 
 ### Erweiterter Download (Pro)
 

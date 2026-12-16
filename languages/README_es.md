@@ -17,10 +17,9 @@
 | 🔍 **Detección inteligente** | Escanea `<img>` (incluidos `data-src` / carga diferida), `srcset` (elige el mayor candidato), CSS `background-image` (en línea, `::before` y `::after`), `<video poster>`, `<source srcset>`, SVG `<image>` e imágenes dentro de **iframes** y **shadow roots abiertos** |
 | 💎 **Detección de originales** | Encuentra originales de mayor resolución expuestos en la página (atributos `data-*` de carga diferida, enlaces de imagen principales, candidatos de `<picture>` / `srcset`) y comprueba sus dimensiones reales antes de usarlos; si no se verifica un original mayor, se usa la imagen mostrada. Se puede desactivar con el interruptor **Original** |
 | 🤖 **Recopilación automática** | Recopila imágenes continuamente a medida que la página se carga (MutationObserver + idle callback) |
-| 🔃 **Desplazamiento automático** | Interruptor **Desplazar** opcional: antes de escanear, recorre la página (y cada iframe) hacia abajo para que carguen las imágenes de carga diferida y luego escanea. Se detiene cuando la página deja de crecer, tras 40 pasos o 60 segundos, o en cuanto desplazas, deslizas o pulsas una tecla de paginación. Desactivado por defecto |
+| 🔃 **Desplazamiento automático** | Interruptor **Desplazar** opcional (en Ajustes): antes de escanear, recorre la página (y cada iframe) hacia abajo para que carguen las imágenes de carga diferida y luego escanea. Se detiene cuando la página deja de crecer, tras 40 pasos o 60 segundos, o en cuanto desplazas, deslizas o pulsas una tecla de paginación. Desactivado por defecto |
 | 📋 **Vista de cuadrícula y lista** | Alterna entre miniaturas en cuadrícula y vista de tabla compacta |
 | 🔎 **Filtrado y ordenación** | Filtra por dimensiones mínimas y tipo de imagen; ordena por ancho, alto o nombre de archivo |
-| 🎯 **Selección manual** | Haz clic directamente sobre un elemento de la página para capturar su imagen |
 | 🖱️ **Entrada por clic derecho** | Haz clic derecho en la página → **Capturar las imágenes de esta página** para abrir el panel y escanear la pestaña actual al instante, sin buscar antes el icono de la barra de herramientas |
 | 🖼️ **Vista previa en lightbox** | Vista previa a tamaño completo con navegación por teclado (← → Esc), descarga y copia de URL |
 | 🔗 **Copiar URLs** | Copia al portapapeles las URLs de las imágenes seleccionadas (o de todas las filtradas) |
@@ -35,10 +34,13 @@
 | Funcionalidad | Descripción |
 |---------|-------------|
 | ⭐ **Selección ilimitada** | Sin límite de 10 imágenes — selecciona y descarga tantas como quieras |
-| 🔬 **Deduplicación por pHash** | El hash perceptivo detecta imágenes duplicadas/similares aunque tengan URLs distintas |
+| 🎯 **Selección manual** | Haz clic directamente sobre un elemento de la página para capturar su imagen (panel lateral / pestaña independiente) |
+| 🔬 **Deduplicación por pHash** | El hash perceptivo detecta imágenes duplicadas/similares aunque tengan URLs distintas y conserva la de mayor resolución de cada grupo |
+| 🏷️ **Plantillas de nombre** | Nombra las descargas con variables como `{name}`, `{index}`, `{date}`, `{domain}`, `{width}`, `{height}` y `{ext}` |
+| 📄 **Exportación de metadatos** | Exporta las imágenes seleccionadas/filtradas como CSV o JSON, con nombre de archivo, URL, dominio, dimensiones y formato |
 | 🔄 **Conversión de formato** | Convierte al descargar a JPG, PNG o WebP. GIF, SVG, AVIF y otros formatos de origen se conservan tal cual en lugar de recodificarse con pérdida |
 | 🗜️ **Compresión de imágenes** | Ajusta la calidad y el ancho máximo para reducir el tamaño del archivo. Con formato **Original** y sin redimensionar, se descargan los bytes originales sin tocar |
-| 🚀 **Pipeline de descarga avanzada** | Pipeline con un clic: deduplicar → convertir/redimensionar (solo si se solicita) → descargar |
+| 🚀 **Pipeline de descarga avanzada** | Pipeline con un clic: deduplicación pHash (si está activada) → convertir/redimensionar (solo si se define un formato o un ancho máximo) → descargar |
 
 ---
 
@@ -48,12 +50,15 @@
 |---|:---:|:---:|
 | Escaneo y visualización de imágenes | ✅ Ilimitado | ✅ Ilimitado |
 | Copiar URLs de imágenes | ✅ | ✅ |
+| Selección manual | — | ✅ |
+| Plantillas de nombre de archivo | — | ✅ |
+| Exportación de metadatos CSV / JSON | — | ✅ |
 | Límite de descarga por lotes | 10 imágenes por lote | Ilimitado |
 | Descarga básica (formato original) | ✅ | ✅ |
 | ZIP del lote actual | ✅ | ✅ |
 | Descargas con antienlace / sesión | ✅ | ✅ |
 | Deduplicación por pHash | — | ✅ |
-| Conversión de formato (WebP→JPG/PNG) | — | ✅ |
+| Conversión de formato (a JPG / PNG / WebP) | — | ✅ |
 | Compresión de imágenes | — | ✅ |
 | Pipeline de descarga avanzada | — | ✅ |
 
@@ -62,7 +67,7 @@
 ## Vista previa
 
 <p align="center">
-  <img src="../screenshots/01-scan-and-select.png" alt="Interfaz de Image Grabber" >
+  <img src="../screenshots/01-sidepanel.png" alt="Interfaz de Image Grabber" >
 </p>
 
 ---
@@ -76,7 +81,7 @@
 | Mozilla Firefox | ✅ Totalmente compatible |
 | Otros navegadores basados en Chromium | ✅ Compatible (alternativa con popup) |
 
-> **Nota sobre Firefox:** Firefox no tiene API de panel lateral, así que la extensión se abre como **ventana emergente de la barra de herramientas**. Esa ventana contiene toda la interfaz de trabajo (vista de cuadrícula/lista, filtros, selección, descargas y entrada de la clave de licencia) y también puede abrirse como pestaña independiente para lotes grandes. La única excepción es **🎯 Manual Pick**, disponible en el panel lateral y en la pestaña independiente (no en el popup), que no se ofrece en la versión de Firefox. La versión de Firefox no solicita el permiso `sidePanel`. Mantén la ventana o la pestaña abierta durante las descargas por lotes, porque las descargas se ejecutan desde esa página.
+> **Nota sobre Firefox:** Firefox no tiene API de panel lateral, así que la extensión se abre como **ventana emergente de la barra de herramientas**. Esa ventana contiene toda la interfaz de trabajo (vista de cuadrícula/lista, filtros, selección, descargas y ajustes) y también puede abrirse como pestaña independiente para lotes grandes; la pestaña independiente ofrece **🎯 Manual Pick** (la ventana emergente no). La versión de Firefox no solicita el permiso `sidePanel`. Mantén la ventana o la pestaña abierta durante las descargas por lotes, porque las descargas se ejecutan desde esa página.
 
 ---
 
@@ -84,9 +89,9 @@
 
 | Interfaz | Cómo se abre | Qué ofrece |
 |---------|--------------|----------------|
-| **Panel lateral** | Haz clic en el icono de la barra de herramientas (Chrome / Edge) | Interfaz completa, incluido el panel ⚙️ Configuración donde se introduce la clave de licencia, además de 🎯 **Selección manual** |
-| **Popup** | Se abre automáticamente en navegadores sin la API de panel lateral, o si el panel lateral no puede abrirse | Navegación en cuadrícula/lista, filtros, selección y descargas (sin 🎯 Selección manual) |
-| **Pestaña independiente** | Se abre automáticamente como alternativa cuando el panel lateral no puede usarse | Navegación en cuadrícula, filtros, selección, descargas y 🎯 Selección manual |
+| **Panel lateral** | Haz clic en el icono de la barra de herramientas (Chrome / Edge) | Interfaz completa, incluido el panel ⚙️ Configuración donde se introduce la clave de licencia, además de 🎯 **Selección manual** (Pro) |
+| **Popup** | Se abre automáticamente en navegadores sin la API de panel lateral, o si el panel lateral no puede abrirse | Navegación en cuadrícula/lista, filtros, selección y descargas (incluye ajustes Pro; sin selección manual) |
+| **Pestaña independiente** | Se abre automáticamente como alternativa cuando el panel lateral no puede usarse | Navegación en cuadrícula, filtros, selección, descargas y 🎯 Selección manual (Pro) |
 
 ---
 
@@ -113,7 +118,7 @@
 7. **Selecciona** — Haz clic en las imágenes para seleccionar (hasta 10 para usuarios gratuitos)
 8. **Vista previa** — Haz clic en cualquier imagen para abrir el lightbox
 9. **Copia** — Usa el botón de copiar para poner las URLs de las imágenes seleccionadas en el portapapeles
-10. **Descarga** — Haz clic en ⬇️ para la descarga básica, en 📦 para guardar el lote como ZIP, o en ⭐ para la descarga avanzada (premium). Un aviso informa de cuántos archivos se descargaron y cuántos fallaron. Las descargas las realiza la página del panel, así que mantenlo abierto hasta que termine el lote. Los lotes grandes de la descarga avanzada se dividen automáticamente en partes ZIP numeradas
+10. **Descarga** — Haz clic en ⬇️ para la descarga básica, en 📦 para guardar el lote como ZIP, o en ⭐ para la descarga avanzada (premium). Un aviso informa de cuántos archivos se descargaron y cuántos fallaron. Las descargas las realiza la página del panel, así que mantenlo abierto hasta que termine el lote. Los lotes grandes en ZIP se dividen automáticamente en partes numeradas
 
 ### Descarga avanzada (Pro)
 
